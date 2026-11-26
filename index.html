@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoe Sole Scan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE: quiet museum case, calm and exact
+   IDEA: a lit display case with a small printed object label
+   PICTURE: the scanned shoe itself, large, turning slowly under light
+   COLOUR and TYPE: dark earth ground, warm leather-brown accent; Spectral + Work Sans
+   LAYOUT: viewer fills the first screen, label card beneath on phones, beside on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#efebe7,#161210);--case:light-dark(#faf7f4,#1f1916);--ink:light-dark(#231a15,#efe6df);--soft:light-dark(#6a5a50,#b3a296);--accent:light-dark(#a24a1c,#e98a4f);--line:light-dark(#dacfc6,#3a2e27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px);display:grid;gap:clamp(16px,3vw,32px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:stretch}}
+.case{position:relative;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--accent) 18%,var(--case)),var(--case) 70%);border:1px solid var(--line);border-radius:18px;overflow:hidden;height:min(78vh,760px);min-height:440px}
+model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent}
+#ar{position:absolute;left:14px;bottom:14px}
+.load{position:absolute;inset:auto 18px 18px 18px;display:grid;gap:8px;font-size:14px;color:var(--soft);transition:opacity .4s}
+.load.done{opacity:0;pointer-events:none}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.tools{position:absolute;top:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{font:500 15px "Work Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--case) 85%,transparent);color:var(--ink);cursor:pointer;backdrop-filter:blur(6px)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--accent);color:var(--case);border-color:var(--accent)}
+.hint{position:absolute;left:18px;top:18px;font-size:13px;color:var(--soft);max-width:14em}
+.label{background:var(--case);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px);align-self:start}
+h1{font:500 clamp(32px,4.4vw,46px)/1.05 Spectral,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.sub{font:italic 400 18px/1.4 Spectral,Georgia,serif;color:var(--soft);margin:0 0 20px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;border-top:1px solid var(--line);padding-top:18px}
+dt{color:var(--soft);font-size:14px}dd{margin:0}
+.light{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.light label{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--accent);height:44px}
+.note{font-size:13px;color:var(--soft);margin:18px 0 0}
+@media(prefers-reduced-motion:reduce){.bar i,.load{transition:none}}
+</style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+<main>
+  <section class="case" aria-label="3D viewer">
+    <model-viewer id="mv" src="shoe.glb" alt="3D scan of a worn shoe sole fragment" camera-controls touch-action="pan-y"
+      auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" interaction-prompt="none"
+      shadow-intensity="0.8" shadow-softness="0.9" exposure="1" ar ar-modes="webxr scene-viewer quick-look">
+      <button slot="ar-button" id="ar">View in your space</button>
+    </model-viewer>
+    <p class="hint">Drag to turn · pinch or scroll to zoom</p>
+    <div class="tools">
+      <button id="spin" aria-pressed="true">Spin</button>
+      <button id="reset">Reset view</button>
+    </div>
+    <div class="load" id="load">
+      <span id="loadtxt">Loading the scan (about 17 MB)…</span>
+      <div class="bar"><i id="fill"></i></div>
+    </div>
+  </section>
+
+  <aside class="label">
+    <h1>Shoe sole</h1>
+    <p class="sub">3D scan, shown as captured</p>
+    <dl>
+      <dt>Object</dt><dd>Shoe sole fragment with upper pieces</dd>
+      <dt>Scan</dt><dd>About 518,000 triangles, 4096 px colour texture</dd>
+      <dt>Condition</dt><dd>Worn and fragmentary, with orange staining</dd>
+    </dl>
+    <div class="light">
+      <label for="exp"><span>Lighting</span><span id="expv">100%</span></label>
+      <input id="exp" type="range" min="0.4" max="2" step="0.05" value="1">
+    </div>
+    <p class="note">Shown in Google’s model-viewer, lightened from the 4.3-million-triangle original so it loads on a phone. On a phone, tap “View in your space” to place it on a table.</p>
+  </aside>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const mv=$('mv'),fill=$('fill'),load=$('load'),txt=$('loadtxt'),spin=$('spin'),exp=$('exp'),expv=$('expv');
+mv.addEventListener('progress',e=>{fill.style.width=(e.detail.totalProgress*100).toFixed(0)+'%'});
+mv.addEventListener('load',()=>load.classList.add('done'));
+mv.addEventListener('error',e=>{const d=e.detail||{};txt.textContent='The model could not load: '+(d.type||'')+' '+String((d.sourceError&&d.sourceError.message)||d.sourceError||'');load.classList.remove('done')});
+setTimeout(()=>{if(!customElements.get('model-viewer'))txt.textContent='The 3D viewer script did not load. Check your connection and reload.'},8000);
+spin.addEventListener('click',()=>{const on=!mv.autoRotate;mv.autoRotate=on;spin.setAttribute('aria-pressed',String(on))});
+$('reset').addEventListener('click',()=>{mv.cameraOrbit='0deg 75deg auto';mv.cameraTarget='auto auto auto';mv.fieldOfView='auto';mv.jumpCameraToGoal()});
+exp.addEventListener('input',()=>{mv.exposure=Number(exp.value);expv.textContent=Math.round(exp.value*100)+'%'});
+}
+</script>
+</body>
+</html>
